@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why Ledgerly — Real-Time Bookkeeping</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a0f1e;--navy2:#0f1729;--navy3:#151e35;--green:#00e87a;--green2:#00c968;--green-dim:rgba(0,232,122,0.1);--white:#ffffff;--gray:#8892a4;--gray2:#c2cad6;--border:rgba(255,255,255,0.07);--card:rgba(255,255,255,0.03);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--navy);color:var(--white);overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:0.5;}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 60px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,15,30,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:all 0.3s;}
+nav.scrolled{background:rgba(10,15,30,0.97);}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:26px;color:var(--white);text-decoration:none;}
+.nav-logo span{color:var(--green);}
+.nav-links{display:flex;align-items:center;gap:32px;list-style:none;}
+.nav-links a{color:var(--gray2);text-decoration:none;font-size:14px;font-weight:400;transition:color 0.2s;}
+.nav-links a:hover,.nav-links a.active{color:var(--white);}
+.nav-cta{background:var(--green);color:var(--navy)!important;padding:10px 22px;border-radius:100px;font-weight:700!important;font-size:13px!important;}
+.nav-cta:hover{background:var(--green2)!important;}
+.nav-wa{display:flex;align-items:center;gap:6px;background:rgba(37,211,102,0.15);border:1px solid rgba(37,211,102,0.3);color:#25d366!important;padding:9px 18px;border-radius:100px;font-size:13px!important;font-weight:600!important;}
+.wa-float{position:fixed;bottom:32px;right:32px;z-index:200;width:56px;height:56px;background:#25d366;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 8px 32px rgba(37,211,102,0.4);text-decoration:none;animation:waBounce 3s ease-in-out infinite;}
+@keyframes waBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+section{padding:100px 60px;}
+.section-label{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--green);margin-bottom:16px;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,5vw,64px);font-weight:700;letter-spacing:-1px;line-height:1.05;margin-bottom:20px;}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity 0.8s ease,transform 0.8s ease;}
+.reveal.visible{opacity:1;transform:none;}
+.btn-primary{background:var(--green);color:var(--navy);border:none;border-radius:100px;padding:16px 36px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;cursor:pointer;transition:all 0.3s;letter-spacing:0.5px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;}
+.btn-primary:hover{background:var(--green2);transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,232,122,0.4);}
+.btn-secondary{background:transparent;color:var(--white);border:1px solid rgba(255,255,255,0.2);border-radius:100px;padding:16px 36px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.3s;text-decoration:none;display:inline-flex;align-items:center;gap:8px;}
+.btn-secondary:hover{border-color:rgba(255,255,255,0.5);background:rgba(255,255,255,0.05);}
+
+/* PAGE HERO */
+.page-hero{padding:160px 60px 80px;position:relative;overflow:hidden;}
+.page-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,232,122,0.08) 0%,transparent 70%);}
+.page-hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);}
+.page-hero-inner{position:relative;z-index:2;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.page-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,6vw,80px);font-weight:700;letter-spacing:-1.5px;line-height:1.0;margin-bottom:24px;}
+.page-hero h1 span{color:var(--green);}
+.page-hero p{font-size:18px;color:var(--gray);line-height:1.7;font-weight:300;margin-bottom:36px;}
+.hero-ctas{display:flex;gap:16px;flex-wrap:wrap;}
+
+/* DASHBOARD MOCKUP */
+.dash-mockup{background:var(--navy2);border:1px solid var(--border);border-radius:20px;padding:24px;position:relative;overflow:hidden;}
+.dash-mockup::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 30%,rgba(0,232,122,0.06) 0%,transparent 60%);}
+.dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;position:relative;z-index:1;}
+.dash-title{font-size:14px;font-weight:600;}
+.dash-badge{background:var(--green-dim);color:var(--green);font-size:11px;font-weight:600;padding:4px 12px;border-radius:100px;}
+.dash-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px;position:relative;z-index:1;}
+.dash-stat{background:var(--navy3);border-radius:12px;padding:16px;}
+.dash-stat-label{font-size:11px;color:var(--gray);margin-bottom:4px;}
+.dash-stat-val{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;}
+.dash-stat-val.green{color:var(--green);}
+.dash-stat-change{font-size:11px;color:var(--green);margin-top:2px;}
+.dash-bars{display:flex;align-items:flex-end;gap:6px;height:60px;position:relative;z-index:1;margin-bottom:16px;}
+.dash-bar{flex:1;border-radius:3px 3px 0 0;background:rgba(0,232,122,0.15);}
+.dash-bar.active{background:var(--green);}
+.dash-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;position:relative;z-index:1;}
+.dash-row:last-child{border-bottom:none;}
+.dash-row-label{color:var(--gray2);}
+.dash-row-val{font-weight:600;}
+.dash-row-val.green{color:var(--green);}
+
+/* WHY CARDS */
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1200px;margin:0 auto;}
+.why-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;transition:all 0.3s;}
+.why-card:hover{border-color:rgba(0,232,122,0.2);transform:translateY(-4px);}
+.why-icon{width:48px;height:48px;background:var(--green-dim);border:1px solid rgba(0,232,122,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px;}
+.why-card h3{font-size:18px;font-weight:700;margin-bottom:10px;letter-spacing:-0.3px;}
+.why-card p{font-size:14px;color:var(--gray);line-height:1.7;font-weight:300;}
+
+/* COMPARISON */
+.compare-section{background:var(--navy2);}
+.compare-inner{max-width:900px;margin:0 auto;}
+.compare-table{width:100%;border-collapse:collapse;margin-top:40px;}
+.compare-table th{padding:16px 20px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gray);border-bottom:1px solid var(--border);text-align:left;}
+.compare-table th:not(:first-child){text-align:center;}
+.compare-table td{padding:16px 20px;font-size:14px;color:var(--gray2);border-bottom:1px solid var(--border);}
+.compare-table td:not(:first-child){text-align:center;}
+.compare-table tr:last-child td{border-bottom:none;}
+.compare-table .col-us{background:rgba(0,232,122,0.04);color:var(--white);font-weight:500;}
+.compare-table .col-us th{color:var(--green);}
+.check{color:var(--green);font-size:16px;}
+.cross{color:rgba(255,255,255,0.2);font-size:16px;}
+.col-head-us{color:var(--green)!important;font-weight:700!important;}
+
+/* TESTIMONIALS */
+.testimonials{background:var(--navy);}
+.testimonials-inner{max-width:1200px;margin:0 auto;}
+.testimonials-header{text-align:center;margin-bottom:60px;}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.testi-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;transition:all 0.3s;}
+.testi-card:hover{border-color:rgba(0,232,122,0.15);}
+.testi-stars{color:var(--green);font-size:14px;margin-bottom:16px;letter-spacing:2px;}
+.testi-quote{font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;color:var(--gray2);line-height:1.6;margin-bottom:24px;}
+.testi-author{display:flex;align-items:center;gap:12px;}
+.testi-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--navy);flex-shrink:0;}
+.testi-name{font-size:14px;font-weight:600;}
+.testi-role{font-size:12px;color:var(--gray);margin-top:2px;}
+
+/* PROCESS */
+.process{background:var(--navy2);}
+.process-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;}
+.process-steps{display:flex;flex-direction:column;gap:0;}
+.process-step{display:flex;gap:20px;padding:28px 0;border-bottom:1px solid var(--border);position:relative;}
+.process-step:last-child{border-bottom:none;}
+.step-num{width:40px;height:40px;background:var(--green);color:var(--navy);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;margin-top:2px;}
+.step-content h4{font-size:16px;font-weight:700;margin-bottom:6px;}
+.step-content p{font-size:14px;color:var(--gray);line-height:1.6;font-weight:300;}
+.step-day{font-size:11px;color:var(--green);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.onboard-card{background:var(--navy3);border:1px solid var(--border);border-radius:20px;padding:28px;position:sticky;top:100px;}
+.onboard-title{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray);margin-bottom:20px;}
+.onboard-item{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);}
+.onboard-item:last-child{border-bottom:none;}
+.onboard-left{display:flex;align-items:center;gap:10px;font-size:13px;}
+.onboard-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;}
+.onboard-dot.gray{background:rgba(255,255,255,0.15);}
+.onboard-time{font-size:11px;color:var(--gray);}
+
+/* CTA */
+.cta-band{padding:100px 60px;background:linear-gradient(135deg,rgba(0,232,122,0.08) 0%,var(--navy2) 100%);border-top:1px solid rgba(0,232,122,0.1);border-bottom:1px solid rgba(0,232,122,0.1);text-align:center;}
+.cta-band h2{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,6vw,72px);font-weight:700;letter-spacing:-1px;margin-bottom:20px;}
+.cta-band p{font-size:17px;color:var(--gray);margin-bottom:40px;font-weight:300;}
+.cta-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+.btn-wa{background:rgba(37,211,102,0.12);color:#25d366;border:1px solid rgba(37,211,102,0.3);border-radius:100px;padding:16px 36px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.3s;text-decoration:none;display:inline-flex;align-items:center;gap:8px;}
+.btn-wa:hover{background:rgba(37,211,102,0.22);transform:translateY(-2px);}
+
+footer{background:var(--navy);border-top:1px solid var(--border);padding:60px;}
+.footer-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px;padding-bottom:48px;border-bottom:1px solid var(--border);}
+.footer-brand p{font-size:14px;color:var(--gray);line-height:1.7;margin-top:16px;font-weight:300;max-width:260px;}
+.footer-col h5{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gray2);margin-bottom:20px;}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:12px;}
+.footer-col a{font-size:14px;color:var(--gray);text-decoration:none;transition:color 0.2s;}
+.footer-col a:hover{color:var(--green);}
+.footer-bottom{max-width:1200px;margin:32px auto 0;display:flex;justify-content:space-between;font-size:13px;color:var(--gray);}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:var(--navy);}::-webkit-scrollbar-thumb{background:rgba(0,232,122,0.3);border-radius:2px;}
+@media(max-width:900px){nav{padding:16px 24px;}.nav-links{display:none;}.page-hero{padding:120px 24px 60px;}.page-hero-inner{grid-template-columns:1fr;gap:40px;}section{padding:60px 24px;}.why-grid{grid-template-columns:1fr;}.testi-grid{grid-template-columns:1fr;}.process-inner{grid-template-columns:1fr;}.footer-inner{grid-template-columns:1fr 1fr;gap:40px;}footer{padding:40px 24px;}}
+</style>
+</head>
+<body>
+<a href="https://wa.me/923115831018" target="_blank" class="wa-float">💬</a>
+<nav id="nav">
+  <a href="home.html" class="nav-logo">Ledger<span>ly</span></a>
+  <ul class="nav-links">
+    <li><a href="home.html#services">Services</a></li>
+    <li><a href="why.html" class="active">Why Ledgerly</a></li>
+    <li><a href="resources.html">Free Resources</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="home.html#pricing">Pricing</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    <li><a href="https://wa.me/923115831018" class="nav-wa" target="_blank">💬 WhatsApp</a></li>
+    <li><a href="login.html" class="nav-cta">Client Login →</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="page-hero">
+  <div class="page-hero-grid"></div>
+  <div class="page-hero-inner reveal">
+    <div>
+      <div class="section-label">✦ Why Ledgerly</div>
+      <h1>Your finances,<br><span>crystal clear.</span></h1>
+      <p>Real-time dashboards and expert bookkeepers working together to give you total financial clarity — so you can focus on growth.</p>
+      <div class="hero-ctas">
+        <a href="contact.html" class="btn-primary">Get a Free Audit →</a>
+        <a href="home.html#pricing" class="btn-secondary">View Pricing</a>
+      </div>
+    </div>
+    <div class="dash-mockup reveal">
+      <div class="dash-header">
+        <div class="dash-title">Revenue Overview</div>
+        <div class="dash-badge">⚡ 48hr Onboarding</div>
+      </div>
+      <div class="dash-stats">
+        <div class="dash-stat">
+          <div class="dash-stat-label">Total Revenue</div>
+          <div class="dash-stat-val green">$142,830</div>
+          <div class="dash-stat-change">↑ 18.4% vs last month</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-label">Net Profit</div>
+          <div class="dash-stat-val">$38,240</div>
+          <div class="dash-stat-change" style="color:var(--gray);">↑ 12.1%</div>
+        </div>
+      </div>
+      <div class="dash-bars">
+        <div class="dash-bar" style="height:40%"></div>
+        <div class="dash-bar" style="height:55%"></div>
+        <div class="dash-bar" style="height:45%"></div>
+        <div class="dash-bar" style="height:65%"></div>
+        <div class="dash-bar" style="height:50%"></div>
+        <div class="dash-bar" style="height:70%"></div>
+        <div class="dash-bar" style="height:60%"></div>
+        <div class="dash-bar active" style="height:100%"></div>
+      </div>
+      <div class="dash-row"><span class="dash-row-label">Net Profit</span><span class="dash-row-val green">$38,240</span></div>
+      <div class="dash-row"><span class="dash-row-label">Expenses</span><span class="dash-row-val">$24,590</span></div>
+      <div class="dash-row"><span class="dash-row-label">Outstanding AR</span><span class="dash-row-val">$12,000</span></div>
+      <div class="dash-row"><span class="dash-row-label">Accuracy Rate</span><span class="dash-row-val green">99.8%</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- WHY CARDS -->
+<section style="background:var(--navy2);">
+  <div class="why-grid">
+    <div class="why-card reveal">
+      <div class="why-icon">📊</div>
+      <h3>Real-Time Financial Dashboards</h3>
+      <p>Connect your accounting software, sales channels, and payment gateways for live insights. Know your numbers any time, any day.</p>
+    </div>
+    <div class="why-card reveal">
+      <div class="why-icon">🔒</div>
+      <h3>Bank-Level Security</h3>
+      <p>256-bit SSL encryption and SOC 2 compliance keeps your financial data safe at all times. Your data is never shared or sold.</p>
+    </div>
+    <div class="why-card reveal">
+      <div class="why-icon">👤</div>
+      <h3>Dedicated Bookkeeper</h3>
+      <p>A real expert assigned to your account — not a rotating team. They learn your business and are always just a message away.</p>
+    </div>
+    <div class="why-card reveal">
+      <div class="why-icon">⚡</div>
+      <h3>48-Hour Onboarding</h3>
+      <p>Up and running in under 48 hours. No long setup process. We connect your accounts and start cleaning your books immediately.</p>
+    </div>
+    <div class="why-card reveal">
+      <div class="why-icon">🧾</div>
+      <h3>Tax-Ready All Year</h3>
+      <p>Because your books are always clean, tax season is smooth. No scrambling, no surprises — just accurate returns filed on time.</p>
+    </div>
+    <div class="why-card reveal">
+      <div class="why-icon">💬</div>
+      <h3>2-Hour Response Time</h3>
+      <p>Questions about a transaction? Need a report urgently? We respond within 2 business hours — because your time matters.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON TABLE -->
+<section class="compare-section">
+  <div class="compare-inner">
+    <div style="text-align:center;" class="reveal">
+      <div class="section-label">✦ The Difference</div>
+      <h2 class="section-title">Ledgerly vs. the old way</h2>
+    </div>
+    <table class="compare-table reveal">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th class="col-head-us">✦ Ledgerly</th>
+          <th>Traditional Bookkeeper</th>
+          <th>DIY / In-House</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Real-time financial data</td><td class="col-us"><span class="check">✓</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td></tr>
+        <tr><td>Dedicated bookkeeper</td><td class="col-us"><span class="check">✓</span></td><td>Sometimes</td><td><span class="cross">✗</span></td></tr>
+        <tr><td>48-hour onboarding</td><td class="col-us"><span class="check">✓</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td></tr>
+        <tr><td>Tax filing included</td><td class="col-us"><span class="check">✓</span></td><td>Extra cost</td><td>Extra cost</td></tr>
+        <tr><td>E-commerce expertise</td><td class="col-us"><span class="check">✓</span></td><td>Rarely</td><td><span class="cross">✗</span></td></tr>
+        <tr><td>2-hour response time</td><td class="col-us"><span class="check">✓</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td></tr>
+        <tr><td>Month-to-month pricing</td><td class="col-us"><span class="check">✓</span></td><td>Annual contracts</td><td><span class="cross">✗</span></td></tr>
+        <tr><td>Catch-up bookkeeping</td><td class="col-us"><span class="check">✓</span></td><td>Expensive</td><td>Painful</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="testimonials-inner">
+    <div class="testimonials-header reveal">
+      <div class="section-label">✦ Client Stories</div>
+      <h2 class="section-title">Loved by founders everywhere</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-quote">"Ledgerly transformed how we see our finances. For the first time, I actually understand our numbers and can make confident decisions."</div>
+        <div class="testi-author"><div class="testi-avatar" style="background:var(--green);">SK</div><div><div class="testi-name">Sarah Kim</div><div class="testi-role">CEO, Bloom Ecommerce</div></div></div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-quote">"We closed our Series A with Ledgerly's clean financials. Investors commented on how organized our books were. Worth every penny."</div>
+        <div class="testi-author"><div class="testi-avatar" style="background:#4a90d9;">MR</div><div><div class="testi-name">Marcus Rivera</div><div class="testi-role">Founder, TechFlow SaaS</div></div></div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-quote">"Switched from our old bookkeeper and the difference is night and day. Real-time reports, fast responses, zero surprises at tax time."</div>
+        <div class="testi-author"><div class="testi-avatar" style="background:#e8a020;">JP</div><div><div class="testi-name">Jordan Park</div><div class="testi-role">COO, Nest Retail Group</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS / HOW IT WORKS -->
+<section class="process" id="how">
+  <div class="process-inner">
+    <div>
+      <div class="section-label">✦ The Process</div>
+      <h2 class="section-title">Up and running<br>in 48 hours</h2>
+      <p style="font-size:16px;color:var(--gray);font-weight:300;margin-bottom:40px;line-height:1.7;">Simple onboarding. A dedicated expert by your side from day one. Clean books guaranteed.</p>
+      <div class="process-steps">
+        <div class="process-step reveal">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <div class="step-day">Day 1</div>
+            <h4>Free Consultation</h4>
+            <p>Book a 30-minute call with your dedicated bookkeeper. We review your current financial setup, understand your goals, and build a custom plan — just for you.</p>
+          </div>
+        </div>
+        <div class="process-step reveal">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <div class="step-day">Day 1–2</div>
+            <h4>Connect Your Accounts</h4>
+            <p>We securely connect your accounting software, bank accounts, and sales channels. QuickBooks, Xero, Shopify, Stripe — we handle all integrations.</p>
+          </div>
+        </div>
+        <div class="process-step reveal">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <div class="step-day">Week 1</div>
+            <h4>First Report Delivered</h4>
+            <p>Your first clean P&L, Balance Sheet, and Cash Flow statement delivered within 7 days. Real numbers, real clarity — finally.</p>
+          </div>
+        </div>
+        <div class="process-step reveal">
+          <div class="step-num">04</div>
+          <div class="step-content">
+            <div class="step-day">Month 1+</div>
+            <h4>Ongoing Real-Time Books</h4>
+            <p>Monthly close completed by the 5th of every month. Quarterly tax planning. Annual tax filing. Your bookkeeper is always on top of it.</p>
+          </div>
+        </div>
+      </div>
+      <a href="contact.html" class="btn-primary" style="margin-top:32px;display:inline-flex;">📞 Book a Free Call →</a>
+    </div>
+    <div>
+      <div class="onboard-card reveal">
+        <div class="onboard-title">Your Onboarding Journey</div>
+        <div class="onboard-item"><div class="onboard-left"><div class="onboard-dot"></div>Intro call scheduled</div><div class="onboard-time">Day 1</div></div>
+        <div class="onboard-item"><div class="onboard-left"><div class="onboard-dot"></div>Accounts connected</div><div class="onboard-time">Day 1</div></div>
+        <div class="onboard-item"><div class="onboard-left"><div class="onboard-dot"></div>Bookkeeper assigned</div><div class="onboard-time">Day 2</div></div>
+        <div class="onboard-item"><div class="onboard-left"><div class="onboard-dot gray"></div>First report delivered</div><div class="onboard-time">Week 1</div></div>
+        <div class="onboard-item"><div class="onboard-left"><div class="onboard-dot gray"></div>Monthly close complete</div><div class="onboard-time">Month 1</div></div>
+        <div class="onboard-item"><div class="onboard-left"><div class="onboard-dot gray"></div>Tax planning session</div><div class="onboard-time">Quarter 1</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-band">
+  <div class="section-label" style="justify-content:center;">✦ Ready to Start?</div>
+  <h2>Get a free audit<br>of your books today.</h2>
+  <p>We'll review your financials and give you a clear action plan — completely free.</p>
+  <div class="cta-btns">
+    <a href="https://wa.me/923115831018?text=I'd like a free audit." target="_blank" class="btn-wa">💬 WhatsApp Us Now</a>
+    <a href="contact.html" class="btn-primary">Book Free Consultation →</a>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand"><a href="home.html" class="nav-logo">Ledger<span>ly</span></a><p>Real-time bookkeeping for e-commerce, SaaS, startups and agencies.</p></div>
+    <div class="footer-col"><h5>Services</h5><ul><li><a href="home.html#services">Bookkeeping</a></li><li><a href="home.html#services">Catch-Up</a></li><li><a href="home.html#services">AP & AR</a></li><li><a href="home.html#services">Tax Filing</a></li><li><a href="home.html#services">Payroll</a></li></ul></div>
+    <div class="footer-col"><h5>Company</h5><ul><li><a href="why.html">Why Ledgerly</a></li><li><a href="blog.html">Blog</a></li><li><a href="resources.html">Resources</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    <div class="footer-col"><h5>Clients</h5><ul><li><a href="login.html">Client Login</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="https://wa.me/923115831018" target="_blank">WhatsApp</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 Ledgerly. All rights reserved.</span><span>+92 311 583 1018</span></div>
+</footer>
+<script>
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60));
+const obs=new IntersectionObserver((e)=>{e.forEach((en,i)=>{if(en.isIntersecting){setTimeout(()=>en.target.classList.add('visible'),i*80);obs.unobserve(en.target);}});},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
